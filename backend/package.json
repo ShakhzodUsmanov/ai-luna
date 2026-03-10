@@ -1,0 +1,22 @@
+{
+  "name": "flight-price-aggregator",
+  "version": "1.0.0",
+  "description": "Backend service to aggregate monthly flight prices using Amadeus API",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "lint": "node --check server.js controllers/flightsController.js routes/flightsRoutes.js services/amadeusService.js services/flightsService.js db/index.js utils/dateUtils.js utils/pagination.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}
