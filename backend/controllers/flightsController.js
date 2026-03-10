@@ -4,6 +4,14 @@ const { searchFlightOffers } = require('../services/amadeusService');
 const {
   getFlightsByRouteAndDates,
   getCachedDates,
+<<<<<<< ours
+<<<<<<< ours
+=======
+  markDatesAsFetched,
+>>>>>>> theirs
+=======
+  markDatesAsFetched,
+>>>>>>> theirs
   saveFlights
 } = require('../services/flightsService');
 
@@ -33,6 +41,8 @@ async function getFlights(req, res, next) {
       return res.status(400).json({ error: 'Invalid month format. Expected YYYY-MM.' });
     }
 
+<<<<<<< ours
+<<<<<<< ours
     const dates = generateDatesInMonth(month);
     const cachedDates = await getCachedDates({ origin, destination, dates });
 
@@ -45,6 +55,24 @@ async function getFlights(req, res, next) {
         destination,
         departureDate
       });
+=======
+=======
+>>>>>>> theirs
+    if (airlineFilter && !/^[A-Z0-9]{2,8}$/.test(airlineFilter)) {
+      return res.status(400).json({ error: 'Invalid airline filter.' });
+    }
+
+    const dates = generateDatesInMonth(month);
+    const cachedDates = await getCachedDates({ origin, destination, dates });
+    const missingDates = dates.filter((date) => !cachedDates.has(date));
+
+    const fetchedFlights = [];
+    for (const departureDate of missingDates) {
+      const offers = await searchFlightOffers({ origin, destination, departureDate });
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs
       fetchedFlights.push(...offers);
     }
 
@@ -52,6 +80,8 @@ async function getFlights(req, res, next) {
       await saveFlights(fetchedFlights);
     }
 
+<<<<<<< ours
+<<<<<<< ours
     const allRows = await getFlightsByRouteAndDates({
       origin,
       destination,
@@ -65,6 +95,29 @@ async function getFlights(req, res, next) {
 
     return res.json({
       data: pageRows,
+=======
+=======
+>>>>>>> theirs
+    if (missingDates.length) {
+      await markDatesAsFetched({ origin, destination, dates: missingDates });
+    }
+
+    const { page, limit, offset } = parsePagination(req.query);
+    const { rows, total } = await getFlightsByRouteAndDates({
+      origin,
+      destination,
+      dates,
+      airline: airlineFilter,
+      limit,
+      offset
+    });
+
+    return res.json({
+      data: rows.map(toFlightResponse),
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs
       pagination: {
         page,
         limit,

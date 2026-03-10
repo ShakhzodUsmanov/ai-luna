@@ -11,6 +11,19 @@ const shoppingClient = axios.create({
 let cachedToken = null;
 let tokenExpiresAt = 0;
 
+<<<<<<< ours
+<<<<<<< ours
+=======
+=======
+>>>>>>> theirs
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs
 async function getAccessToken() {
   const now = Date.now();
   if (cachedToken && now < tokenExpiresAt - 30000) {
@@ -30,7 +43,17 @@ async function getAccessToken() {
   params.append('client_secret', apiSecret);
 
   const { data } = await authClient.post('/v1/security/oauth2/token', params.toString(), {
+<<<<<<< ours
+<<<<<<< ours
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+=======
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    timeout: 20000
+>>>>>>> theirs
+=======
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    timeout: 20000
+>>>>>>> theirs
   });
 
   cachedToken = data.access_token;
@@ -60,6 +83,8 @@ function normalizeOffer(offer, date, origin, destination) {
   };
 }
 
+<<<<<<< ours
+<<<<<<< ours
 async function searchFlightOffers({ origin, destination, departureDate }) {
   const token = await getAccessToken();
 
@@ -78,6 +103,52 @@ async function searchFlightOffers({ origin, destination, departureDate }) {
   });
 
   const offers = Array.isArray(data.data) ? data.data : [];
+=======
+=======
+>>>>>>> theirs
+async function fetchOffersWithRetry({ token, origin, destination, departureDate }) {
+  const maxRetries = 3;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    try {
+      const { data } = await shoppingClient.get('/v2/shopping/flight-offers', {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        params: {
+          originLocationCode: origin,
+          destinationLocationCode: destination,
+          departureDate,
+          adults: 1,
+          currencyCode: 'USD'
+        },
+        timeout: 20000
+      });
+
+      return Array.isArray(data.data) ? data.data : [];
+    } catch (error) {
+      const status = error.response?.status;
+      const retriable = status === 429 || (status >= 500 && status < 600);
+
+      if (!retriable || attempt === maxRetries) {
+        throw error;
+      }
+
+      const delayMs = 300 * 2 ** attempt;
+      await sleep(delayMs);
+    }
+  }
+
+  return [];
+}
+
+async function searchFlightOffers({ origin, destination, departureDate }) {
+  const token = await getAccessToken();
+  const offers = await fetchOffersWithRetry({ token, origin, destination, departureDate });
+<<<<<<< ours
+>>>>>>> theirs
+=======
+>>>>>>> theirs
 
   return offers
     .map((offer) => normalizeOffer(offer, departureDate, origin, destination))

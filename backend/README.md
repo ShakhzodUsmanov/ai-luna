@@ -32,7 +32,15 @@ server.js
   - departure time
   - arrival time
   - price
+<<<<<<< ours
+<<<<<<< ours
 - PostgreSQL-backed caching (reuses previously stored route/date data)
+=======
+- PostgreSQL-backed caching using `flight_search_cache` (reuses already fetched route/date data, including no-result days)
+>>>>>>> theirs
+=======
+- PostgreSQL-backed caching using `flight_search_cache` (reuses already fetched route/date data, including no-result days)
+>>>>>>> theirs
 - Rate limiting protection
 - Pagination support (`page`, `limit`)
 - Airline filtering (`airline=TK`)
@@ -76,7 +84,15 @@ npm install
 npm run start
 ```
 
+<<<<<<< ours
+<<<<<<< ours
 On startup, the service auto-creates the `flights` table using `db/schema.sql`.
+=======
+On startup, the service auto-creates the `flights` and `flight_search_cache` tables using `db/schema.sql`.
+>>>>>>> theirs
+=======
+On startup, the service auto-creates the `flights` and `flight_search_cache` tables using `db/schema.sql`.
+>>>>>>> theirs
 
 ## API Usage
 
