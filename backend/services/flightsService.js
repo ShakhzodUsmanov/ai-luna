@@ -35,10 +35,19 @@ async function getCachedDates({ origin, destination, dates }) {
 
   const query = `
     SELECT DISTINCT date::text AS date
-    FROM flights
-    WHERE origin = $1
-      AND destination = $2
-      AND date = ANY($3::date[])
+    FROM (
+      SELECT date
+      FROM flights
+      WHERE origin = $1
+        AND destination = $2
+        AND date = ANY($3::date[])
+      UNION
+      SELECT date
+      FROM flight_search_cache
+      WHERE origin = $1
+        AND destination = $2
+        AND date = ANY($3::date[])
+    ) AS cached_dates
   `;
 
   const { rows } = await pool.query(query, [origin, destination, dates]);
@@ -90,8 +99,23 @@ async function saveFlights(flights) {
   }
 }
 
+async function markDatesAsCached({ origin, destination, dates }) {
+  if (!dates.length) return;
+
+  const query = `
+    INSERT INTO flight_search_cache (origin, destination, date)
+    SELECT $1, $2, date_value
+    FROM unnest($3::date[]) AS date_value
+    ON CONFLICT (origin, destination, date)
+    DO UPDATE SET checked_at = NOW()
+  `;
+
+  await pool.query(query, [origin, destination, dates]);
+}
+
 module.exports = {
   getFlightsByRouteAndDates,
   getCachedDates,
-  saveFlights
+  saveFlights,
+  markDatesAsCached
 };

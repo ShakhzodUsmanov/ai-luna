@@ -4,7 +4,8 @@ const { searchFlightOffers } = require('../services/amadeusService');
 const {
   getFlightsByRouteAndDates,
   getCachedDates,
-  saveFlights
+  saveFlights,
+  markDatesAsCached
 } = require('../services/flightsService');
 
 function toFlightResponse(row) {
@@ -50,6 +51,14 @@ async function getFlights(req, res, next) {
 
     if (fetchedFlights.length) {
       await saveFlights(fetchedFlights);
+    }
+
+    if (missingDates.length) {
+      await markDatesAsCached({
+        origin,
+        destination,
+        dates: missingDates
+      });
     }
 
     const allRows = await getFlightsByRouteAndDates({

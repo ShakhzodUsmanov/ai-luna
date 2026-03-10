@@ -14,3 +14,13 @@ CREATE TABLE IF NOT EXISTS flights (
 
 CREATE INDEX IF NOT EXISTS idx_flights_route_date ON flights (origin, destination, date);
 CREATE INDEX IF NOT EXISTS idx_flights_airline ON flights (airline);
+
+CREATE TABLE IF NOT EXISTS flight_search_cache (
+  origin CHAR(3) NOT NULL,
+  destination CHAR(3) NOT NULL,
+  date DATE NOT NULL,
+  checked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (origin, destination, date)
+);
+
+
